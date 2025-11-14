@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="join">
+
+	<insert id="insertMember" parameterType="hashmap">
+		<![CDATA[
+			INSERT INTO MEMBER
+			(
+				MEMBER_NO,
+			    MEMBER_ID,
+			    MEMBER_PASSWD,
+			    MEMBER_NAME,
+			    MEMBER_BIRTH,
+			    MEMBER_EMAIL,
+			    MEMBER_PHONE,
+			    MEMBER_ZIPCODE,
+			    MEMBER_ADDR1,
+			    MEMBER_ADDR2,
+			    MEMBER_DATE,
+			    MEMBER_GRADE,
+			    MEMBER_LOG,
+			    EMAIL_AGREE,
+			    SMS_AGREE
+			)
+			VALUES
+			(
+				MEMBER_NO_SEQ.NEXTVAL,
+				#{MEMBER_ID},
+				#{MEMBER_PASSWD},
+				#{MEMBER_NAME},
+				#{MEMBER_BIRTH},
+				#{MEMBER_EMAIL},
+				#{MEMBER_PHONE},
+				#{MEMBER_ZIPCODE},
+				#{MEMBER_ADDR1},
+				#{MEMBER_ADDR2},
+				sysdate,
+				'NORMAL',
+				sysdate,
+				#{EMAIL_AGREE},
+				#{SMS_AGREE}
+			)
+		]]>
+	</insert>
+
+	<insert id="insertDefaultPoint" parameterType="hashmap">
+		<selectKey keyProperty="MEMBER_NO" resultType="int" order="BEFORE">
+			SELECT
+				MAX(MEMBER_NO)
+			FROM
+				MEMBER
+		</selectKey>
+		<![CDATA[
+			INSERT INTO POINT
+			(
+				POINT_NO,
+			    MEMBER_NO,
+			    POINT_VAL,
+			    POINT_TOTAL
+			)
+			VALUES
+			(
+				POINT_NO_SEQ.NEXTVAL,
+				#{MEMBER_NO},
+				10000,
+				10000
+			)
+		]]>
+	</insert>
+
+	<select id="selectIdCheck" parameterType="String" resultType="int">
+	<![CDATA[
+		SELECT
+			COUNT(*)
+		FROM
+			MEMBER
+		WHERE MEMBER_ID = #{MEMBER_ID}
+	]]>
+	</select>
+
+	<update id="updateMemberTotal" parameterType="hashmap">
+		<![CDATA[
+			UPDATE MEMBER
+				SET
+    				MEMBER_TOTAL = MEMBER_TOTAL+ ${ORDER_TOTAL_ORDER_PRICE}
+			WHERE
+				MEMBER_NO = ${MEMBER_NO}
+		]]>
+	</update>
+
+	<select id="selectMemberTotal" parameterType="hashmap" resultType="hashmap">
+		<![CDATA[
+			SELECT MEMBER_TOTAL
+			FROM
+				MEMBER
+			WHERE
+				MEMBER_NO= #{MEMBER_NO}
+		]]>
+	</select>
+
+	<update id="updateMemberGrade" parameterType="hashmap">
+			UPDATE MEMBER
+				SET
+                    MEMBER_GRADE = #{MEMBER_GRADE}
+			WHERE
+				MEMBER_NO = ${MEMBER_NO}
+	</update>
+
+	<select id="selectEmailCheck" parameterType="String" resultType="int">
+	<![CDATA[
+		SELECT
+    		COUNT(MEMBER_EMAIL) cnt
+		FROM
+    		MEMBER
+		WHERE
+    		MEMBER_EMAIL = #{MEMBER_EMAIL}
+	]]>
+	</select>
+    
+    <!-- ★★★ 주소 검색 리스트 조회 쿼리 (SQL 인젝션 취약점) - 최종 오류 해결 버전 ★★★ -->
+    <select id="selectZipcodeList" parameterType="hashmap" resultType="hashmap">
+    <![CDATA[
+        SELECT
+            ZIPCODE AS ZIPCODE,
+            ROAD_NAME AS ADDR1,
+            DONG_NAME AS ADDR2
+        FROM
+            ADDRESS_LIST  WHERE
+            ROAD_NAME LIKE '${searchKeyword}' OR
+            DONG_NAME LIKE '${searchKeyword}'
+    ]]>
+</select>
+
+</mapper>

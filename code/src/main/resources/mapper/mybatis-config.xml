@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration
+  PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-config.dtd">
+
+<configuration>
+  <settings>
+    <!-- NULL 값 → OTHER(1111) 오류 방지 -->
+    <setting name="jdbcTypeForNull" value="NULL"/>
+    
+    <!-- 로그 출력 옵션 -->
+    <setting name="logImpl" value="STDOUT_LOGGING"/>
+  </settings>
+
+  <!-- alias 설정 (선택) -->
+  <typeAliases>
+    <typeAlias alias="hashmap" type="java.util.HashMap"/>
+  </typeAliases>
+</configuration>

@@ -1,0 +1,12 @@
+# Build output
+target/
+bin/
+
+# IDE settings
+.settings/
+.project
+.classpath
+
+# Spring - !! 중요 !!
+# DB 접속 정보가 포함된 파일
+src/main/resources/config/spring/context-datasource.xml
